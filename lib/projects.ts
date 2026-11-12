@@ -111,6 +111,14 @@ export const projects: Project[] = [
     image: "/projects/uvard-mobile.webp",
   },
   {
+    title: "Maanzi",
+    category: "Client • E-Commerce Marketplace",
+    description: "Curated literature bookstore and community marketplace platform featuring multi-vendor selling, catalog browsing, order fulfillment, and a dedicated admin management panel.",
+    tags: ["Next.js", "E-Commerce", "Admin Panel", "Tailwind CSS"],
+    link: "https://maanzi.com",
+    image: "/projects/maanzi.webp",
+  },
+  {
     title: "Evolisyss Agency Platform",
     category: "Agency • Digital Portfolio",
     description: "Official software agency portfolio site featuring immersive 3D, complex GSAP physics, and highly interactive web animations.",
