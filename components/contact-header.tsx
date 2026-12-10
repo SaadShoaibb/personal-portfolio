@@ -174,26 +174,7 @@ export function ContactHeader() {
       {/* Headline */}
       <h2 className="relative z-10 text-5xl md:text-8xl font-bold tracking-tighter uppercase mb-12 leading-none">
         Start a <br />
-        <span
-          className="outline-text transition-[text-shadow,-webkit-text-stroke,opacity] duration-700 ease-out"
-          style={
-            isLit
-              ? {
-                  WebkitTextStroke: isModern
-                    ? '1px rgba(165, 180, 252, 0.85)'
-                    : '1px rgba(255, 255, 255, 0.72)',
-                  textShadow: isModern
-                    ? '0 0 36px rgba(99, 102, 241, 0.35)'
-                    : '0 0 28px rgba(255, 255, 255, 0.14)',
-                }
-              : {
-                  WebkitTextStroke: isModern
-                    ? '1px rgba(129, 140, 248, 0.35)'
-                    : '1px rgba(255, 255, 255, 0.14)',
-                  textShadow: '0 0 0 rgba(0, 0, 0, 0)',
-                }
-          }
-        >
+        <span className={`outline-text ${isLit ? 'outline-text--lit' : ''}`}>
           Conversation
         </span>
       </h2>
