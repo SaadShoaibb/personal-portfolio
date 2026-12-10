@@ -6,7 +6,7 @@ import { useEra } from '@/lib/era-context';
 const experiences = [
   {
     role: "Full Stack & DevOps Engineer",
-    company: "Pixact Technologies • USA, Remote",
+    company: "Insiyon • USA, Remote",
     period: "Mar 2026 — Present",
     description:
       "Developed and shipped cross-platform mobile apps with React Native, Expo, TypeScript, and JavaScript — production features, API integrations, auth, and device-specific functionality. Built supporting backend services and 10+ scalable REST APIs on high-throughput PostgreSQL, and owned builds, CI/CD, and cloud deployments across the product lifecycle.",
