@@ -6,7 +6,7 @@ import { useEra } from '@/lib/era-context';
 export function ContactHeader() {
   const { era } = useEra();
   const isModern = era === 'modern';
-  const [isLit, setIsLit] = useState(true);
+  const [isLit, setIsLit] = useState(false);
 
   return (
     <div className="relative flex flex-col items-center">
@@ -31,16 +31,20 @@ export function ContactHeader() {
         aria-label={isLit ? 'Dim light' : 'Turn light on'}
         className="group/bulb relative z-10 mb-6 flex flex-col items-center cursor-pointer focus:outline-none"
       >
-        {/* Custom Era-Aligned Hover Pill (replaces native browser tooltip) */}
+        {/* Custom Era-Aligned Hover Pill + Periodic Hint when Off */}
         <span
           aria-hidden
-          className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full border text-[9px] uppercase tracking-[0.25em] font-semibold opacity-0 translate-y-1.5 group-hover/bulb:opacity-100 group-hover/bulb:translate-y-0 transition-all duration-300 ${
+          className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full border text-[9px] uppercase tracking-[0.25em] font-semibold transition-all duration-300 ${
+            !isLit
+              ? 'animate-[hintPeek_6s_ease-in-out_infinite] group-hover/bulb:animate-none'
+              : 'opacity-0 translate-y-1.5'
+          } group-hover/bulb:opacity-100 group-hover/bulb:translate-y-0 ${
             isModern
               ? 'bg-indigo-950/90 border-indigo-400/35 text-indigo-200 shadow-[0_0_20px_rgba(99,102,241,0.3)]'
               : 'bg-zinc-950/95 border-white/20 text-zinc-200 shadow-[0_4px_16px_rgba(0,0,0,0.8)]'
           }`}
         >
-          {isLit ? 'Click to dim' : 'Click to illuminate'}
+          {isLit ? 'Click to dim' : 'Tap to illuminate'}
         </span>
 
         {isModern ? (
@@ -54,6 +58,14 @@ export function ContactHeader() {
                   : 'border-slate-700/60 bg-slate-950/80 shadow-none group-hover/bulb:border-indigo-400/40'
               }`}
             >
+              {/* Periodic inductive sonar pulse when turned off */}
+              {!isLit && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-full border border-indigo-400/60 animate-[hintRipple_6s_ease-out_infinite] group-hover/bulb:animate-none"
+                />
+              )}
+
               {/* Inner orbital ring */}
               <div
                 className={`w-7 h-7 rounded-full border border-dashed transition-all duration-700 flex items-center justify-center group-hover/bulb:rotate-90 ${
@@ -67,7 +79,7 @@ export function ContactHeader() {
                   className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${
                     isLit
                       ? 'bg-sky-300 shadow-[0_0_12px_#7dd3fc] scale-100 group-hover/bulb:scale-125 group-hover/bulb:bg-white'
-                      : 'bg-slate-600 scale-75 group-hover/bulb:bg-indigo-400'
+                      : 'bg-indigo-400/70 scale-75 animate-[filamentSpark_6s_ease-in-out_infinite] group-hover/bulb:bg-indigo-300 group-hover/bulb:animate-none'
                   }`}
                 />
               </div>
@@ -78,12 +90,19 @@ export function ContactHeader() {
           <div className="relative flex flex-col items-center">
             {/* Suspension cord */}
             <div className="w-px h-8 bg-gradient-to-b from-transparent via-zinc-600 to-zinc-400 transition-all duration-500 group-hover/bulb:h-9" />
+            {/* Periodic monochrome spark ripple when turned off */}
+            {!isLit && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-9 w-12 h-12 rounded-full border border-white/40 animate-[hintRipple_6s_ease-out_infinite] group-hover/bulb:animate-none"
+              />
+            )}
             <svg
               viewBox="0 0 64 80"
               className={`w-12 h-14 transition-all duration-500 origin-top group-hover/bulb:scale-110 group-hover/bulb:-rotate-3 ${
                 isLit
                   ? 'drop-shadow-[0_0_18px_rgba(255,255,255,0.45)] group-hover/bulb:drop-shadow-[0_0_28px_rgba(255,255,255,0.8)]'
-                  : 'opacity-50 group-hover/bulb:opacity-85'
+                  : 'opacity-70 group-hover/bulb:opacity-95'
               }`}
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -120,13 +139,15 @@ export function ContactHeader() {
                 strokeWidth="1.1"
               />
 
-              {/* Glowing tungsten coil */}
+              {/* Glowing tungsten coil (periodic spark when off) */}
               <path
                 d="M28 36 Q30 29 32 36 Q34 29 36 36"
                 className={`transition-all duration-500 ${
-                  isLit ? 'stroke-white' : 'stroke-zinc-600'
+                  isLit
+                    ? 'stroke-white'
+                    : 'stroke-zinc-400 animate-[filamentSpark_6s_ease-in-out_infinite] group-hover/bulb:stroke-white group-hover/bulb:animate-none'
                 }`}
-                strokeWidth={isLit ? '2' : '1.3'}
+                strokeWidth={isLit ? '2' : '1.4'}
                 strokeLinecap="round"
               />
 

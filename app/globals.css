@@ -149,6 +149,50 @@
   }
 }
 
+@keyframes hintRipple {
+  0%, 62% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  72% {
+    opacity: 0.65;
+    transform: scale(1.05);
+  }
+  92%, 100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@keyframes filamentSpark {
+  0%, 64%, 100% {
+    opacity: 0.35;
+  }
+  70% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.4;
+  }
+  81% {
+    opacity: 0.95;
+  }
+  90% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes hintPeek {
+  0%, 58%, 100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  68%, 88% {
+    opacity: 0.85;
+    transform: translateY(0);
+  }
+}
+
 /* Skip offscreen layout/paint work for long project lists */
 main > section {
   content-visibility: auto;
