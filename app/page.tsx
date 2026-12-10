@@ -1,10 +1,13 @@
-import { SplineHero } from "@/components/spline-hero";
+import { HeroSection } from "@/components/hero-section";
 import { ExpertiseSection } from "@/components/expertise-section";
 import { ExperienceSection } from "@/components/experience-section";
 import { Navbar } from "@/components/navbar";
 import { ProjectCard } from "@/components/project-card";
 import { ContactForm } from "@/components/contact-form";
+import { ContactHeader } from "@/components/contact-header";
+import { WhatsAppContactButton } from "@/components/whatsapp-button";
 import { projects } from "@/lib/projects";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import "./outline-text.css";
 
@@ -13,10 +16,10 @@ export default function Home() {
     <main className="min-h-screen text-white">
       <Navbar />
 
-      <SplineHero />
+      <HeroSection />
 
       {/* Expertise */}
-      <section id="expertise" className="max-w-5xl mx-auto px-10 md:px-20 pt-16 md:pt-44 pb-16 md:pb-36">
+      <section id="expertise" className="max-w-5xl mx-auto px-10 md:px-20 pt-16 md:pt-44 pb-16 md:pb-36 [content-visibility:visible]">
         <ExpertiseSection />
       </section>
 
@@ -65,18 +68,19 @@ export default function Home() {
       {/* Contact */}
       <section id="contact" className="max-w-5xl mx-auto px-10 md:px-20 py-24 md:py-44 border-t border-white/5 text-center">
         <div className="flex flex-col items-center">
-          <h2 className="text-5xl md:text-8xl font-bold tracking-tighter uppercase mb-12 leading-none">
-            Start a <br /><span className="outline-text">Conversation</span>
-          </h2>
+          <ContactHeader />
           <div className="group relative">
             <a
-              href="mailto:binshoaibsaad@gmail.com"
-              className="text-lg md:text-2xl font-light tracking-tight hover:text-zinc-400 transition-colors"
+              href="mailto:binshoaibsaad@gmail.com?subject=Project%20Inquiry"
+              className="inline-flex items-center gap-3 text-lg md:text-2xl font-light tracking-tight hover:text-zinc-300 transition-colors cursor-pointer"
             >
-              binshoaibsaad@gmail.com
+              <Mail className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />
+              <span>binshoaibsaad@gmail.com</span>
             </a>
-            <div className="absolute -bottom-2 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-500" />
+            <div className="pointer-events-none absolute -bottom-2 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-500" />
           </div>
+
+          <WhatsAppContactButton />
         </div>
 
         <ContactForm />
@@ -96,6 +100,10 @@ export default function Home() {
             </a>
             <a href="https://instagram.com/saadshoaibb" target="_blank" className="hover:text-white transition-colors relative group">
               Instagram
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
+            </a>
+            <a href="https://wa.me/923151103929" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group">
+              WhatsApp
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
             </a>
           </div>

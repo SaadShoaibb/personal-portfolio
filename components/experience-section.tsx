@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useEra } from '@/lib/era-context';
 
 const experiences = [
@@ -39,6 +40,65 @@ const experiences = [
 
 export function ExperienceSection() {
   const { era } = useEra();
+  const isModern = era === 'modern';
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
+  const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [filledDots, setFilledDots] = useState<boolean[]>(() =>
+    experiences.map(() => false)
+  );
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateTimeline = () => {
+      rafId = 0;
+      const container = timelineRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      const triggerY = window.innerHeight * 0.65;
+      const rawProgress = (triggerY - rect.top) / Math.max(rect.height, 1);
+      const progress = Math.min(1, Math.max(0, rawProgress));
+
+      if (beamRef.current) {
+        beamRef.current.style.transform = `scaleY(${progress})`;
+      }
+
+      const nextFilled = experiences.map((_, idx) => {
+        const dotEl = dotRefs.current[idx];
+        if (!dotEl) return false;
+        const dotRect = dotEl.getBoundingClientRect();
+        return dotRect.top + dotRect.height / 2 <= triggerY;
+      });
+
+      setFilledDots((prev) => {
+        if (
+          prev.length === nextFilled.length &&
+          prev.every((val, idx) => val === nextFilled[idx])
+        ) {
+          return prev;
+        }
+        return nextFilled;
+      });
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateTimeline);
+      }
+    };
+
+    updateTimeline();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   return (
     <section className="w-full relative">
@@ -74,46 +134,110 @@ export function ExperienceSection() {
         </p>
       </div>
 
-      <div className="relative z-10">
-        <div className="absolute left-0 md:left-8 top-0 bottom-0 w-px bg-zinc-800/80" />
+      <div ref={timelineRef} className="relative z-10">
+        {/* Static track */}
+        <div
+          className={`absolute left-0 md:left-8 top-0 bottom-0 w-px ${
+            isModern ? 'bg-indigo-950/90' : 'bg-zinc-800/80'
+          }`}
+        />
+
+        {/* Scroll-driven active progress beam */}
+        <div
+          ref={beamRef}
+          aria-hidden
+          style={{ transform: 'scaleY(0)' }}
+          className={`absolute left-0 md:left-8 top-0 bottom-0 w-px origin-top will-change-transform ${
+            isModern
+              ? 'bg-gradient-to-b from-indigo-400 via-sky-400 to-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.7)]'
+              : 'bg-gradient-to-b from-white via-zinc-200 to-white/70 shadow-[0_0_8px_rgba(255,255,255,0.4)]'
+          }`}
+        />
 
         <div className="flex flex-col gap-0">
-          {experiences.map((exp, index) => (
-            <div
-              key={index}
-              className="group relative pl-10 md:pl-24 py-10 border-b border-zinc-800/40 last:border-b-0"
-            >
-              <div className="absolute left-0 md:left-8 top-12 -translate-x-1/2">
-                <div className="w-3 h-3 rounded-full bg-zinc-800 border-2 border-zinc-600 group-hover:border-white group-hover:bg-white/20 transition-all duration-500" />
-              </div>
-
-              <span className="inline-block text-[9px] uppercase tracking-[0.3em] font-bold text-zinc-400 mb-4 px-3 py-1.5 rounded-full border border-zinc-800/60 bg-zinc-900/30">
-                {exp.period}
-              </span>
-
-              <h4 className="text-xl md:text-2xl font-bold tracking-tight mb-1 group-hover:text-white transition-colors">
-                {exp.role}
-              </h4>
-              <p className="text-sm text-zinc-400 font-medium mb-4">
-                {exp.company}
-              </p>
-
-              <p className="text-zinc-400 text-sm leading-relaxed max-w-xl mb-6 font-light">
-                {exp.description}
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {exp.tags.map((tag) => (
+          {experiences.map((exp, index) => {
+            const isFilled = filledDots[index];
+            return (
+              <div
+                key={index}
+                className="group relative pl-10 md:pl-24 py-10 border-b border-zinc-800/40 last:border-b-0"
+              >
+                {/* Timeline Dot */}
+                <div
+                  ref={(el) => {
+                    dotRefs.current[index] = el;
+                  }}
+                  className="absolute left-0 md:left-8 top-12 -translate-x-1/2 flex items-center justify-center"
+                >
+                  {/* Soft outer aura when filled */}
                   <span
-                    key={tag}
-                    className="px-3 py-1 rounded-full text-[9px] uppercase tracking-[0.2em] font-semibold bg-zinc-800/30 text-zinc-400 border border-zinc-700/30"
+                    aria-hidden
+                    className={`absolute w-6 h-6 rounded-full transition-all duration-700 ease-out ${
+                      isFilled
+                        ? isModern
+                          ? 'scale-100 opacity-100 bg-indigo-500/25'
+                          : 'scale-100 opacity-100 bg-white/15'
+                        : 'scale-50 opacity-0'
+                    }`}
+                  />
+
+                  {/* Outer ring */}
+                  <div
+                    className={`relative w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-all duration-500 ease-out ${
+                      isFilled
+                        ? isModern
+                          ? 'border-indigo-300 bg-indigo-950 scale-110 shadow-[0_0_14px_rgba(129,140,248,0.85)]'
+                          : 'border-white bg-black scale-110 shadow-[0_0_12px_rgba(255,255,255,0.65)]'
+                        : isModern
+                          ? 'border-indigo-900 bg-slate-950 group-hover:border-indigo-400'
+                          : 'border-zinc-700 bg-zinc-950 group-hover:border-zinc-400'
+                    }`}
                   >
-                    {tag}
-                  </span>
-                ))}
+                    {/* Inner fill core */}
+                    <span
+                      className={`w-2 h-2 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isFilled ? 'scale-100' : 'scale-0 group-hover:scale-50'
+                      } ${isModern ? 'bg-sky-300' : 'bg-white'}`}
+                    />
+                  </div>
+                </div>
+
+                <span
+                  className={`inline-block text-[9px] uppercase tracking-[0.3em] font-bold mb-4 px-3 py-1.5 rounded-full border transition-colors duration-500 ${
+                    isFilled
+                      ? isModern
+                        ? 'text-indigo-200 border-indigo-400/40 bg-indigo-950/50'
+                        : 'text-white border-white/30 bg-zinc-900/60'
+                      : 'text-zinc-400 border-zinc-800/60 bg-zinc-900/30'
+                  }`}
+                >
+                  {exp.period}
+                </span>
+
+                <h4 className="text-xl md:text-2xl font-bold tracking-tight mb-1 group-hover:text-white transition-colors">
+                  {exp.role}
+                </h4>
+                <p className="text-sm text-zinc-400 font-medium mb-4">
+                  {exp.company}
+                </p>
+
+                <p className="text-zinc-400 text-sm leading-relaxed max-w-xl mb-6 font-light">
+                  {exp.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {exp.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1 rounded-full text-[9px] uppercase tracking-[0.2em] font-semibold bg-zinc-800/30 text-zinc-400 border border-zinc-700/30"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

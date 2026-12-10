@@ -48,6 +48,10 @@ export default function ProjectsPage() {
               Instagram
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
             </a>
+            <a href="https://wa.me/923151103929" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group">
+              WhatsApp
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
+            </a>
           </div>
         </div>
       </footer>

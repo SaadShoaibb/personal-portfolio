@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Download, Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import { WhatsAppIcon, WHATSAPP_URL } from '@/components/whatsapp-button';
 
 const navLinks = [
   { name: 'Expertise', href: '/#expertise' },
@@ -61,7 +62,7 @@ export function Navbar() {
         <div className="flex items-center gap-8 shrink-0">
           <a
             href="/resume.pdf"
-            download
+            download="Saad Shoaib's Resume.pdf"
             className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-zinc-500 hover:text-white transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
@@ -108,11 +109,21 @@ export function Navbar() {
             <div className="border-t border-white/5 pt-4 flex flex-col gap-3">
               <a
                 href="/resume.pdf"
-                download
+                download="Saad Shoaib's Resume.pdf"
                 className="flex items-center justify-center gap-2 text-xs uppercase tracking-widest font-bold text-zinc-400 py-3 border border-white/10 rounded-xl hover:bg-white/5 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 Download CV
+              </a>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center gap-2 text-xs uppercase tracking-widest font-bold text-zinc-300 py-3 border border-white/10 rounded-xl hover:bg-white/5 transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                WhatsApp
               </a>
               <a
                 href="/#contact"

@@ -27,9 +27,6 @@ export default function RootLayout({
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, "font-sans")}
     >
-      <head>
-        <link rel="dns-prefetch" href="https://prod.spline.design" />
-      </head>
       <body className="min-h-full flex flex-col">
         <Providers>
           {children}
