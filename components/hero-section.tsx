@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ArrowDownRight, Sparkles } from 'lucide-react';
 import { useEra } from '@/lib/era-context';
+import { MODERN_PALETTES } from '@/lib/modern-palettes';
 import { WhatsAppIcon, WHATSAPP_URL } from '@/components/whatsapp-button';
 
 interface NodePoint {
@@ -35,8 +36,9 @@ function usePrefersReducedMotion() {
 }
 
 export function HeroSection() {
-  const { era } = useEra();
+  const { era, modernPalette } = useEra();
   const isModern = era === 'modern';
+  const palette = MODERN_PALETTES[modernPalette];
   const reducedMotion = usePrefersReducedMotion();
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -143,10 +145,10 @@ export function HeroSection() {
         if (isModern) {
           ctx.strokeStyle =
             w === 0
-              ? 'rgba(129, 140, 248, 0.22)'
+              ? `rgba(${palette.lightRgb}, 0.24)`
               : w === 1
-                ? 'rgba(56, 189, 248, 0.14)'
-                : 'rgba(99, 102, 241, 0.1)';
+                ? `rgba(${palette.secondaryRgb}, 0.15)`
+                : `rgba(${palette.primaryRgb}, 0.11)`;
         } else {
           ctx.strokeStyle =
             w === 0 ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.06)';
@@ -192,7 +194,7 @@ export function HeroSection() {
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
             ctx.strokeStyle = isModern
-              ? `rgba(129, 140, 248, ${lineAlpha.toFixed(3)})`
+              ? `rgba(${palette.lightRgb}, ${lineAlpha.toFixed(3)})`
               : `rgba(255, 255, 255, ${lineAlpha.toFixed(3)})`;
             ctx.lineWidth = 0.75;
             ctx.stroke();
@@ -208,7 +210,7 @@ export function HeroSection() {
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(px, py);
             ctx.strokeStyle = isModern
-              ? `rgba(56, 189, 248, ${pAlpha.toFixed(3)})`
+              ? `rgba(${palette.secondaryRgb}, ${pAlpha.toFixed(3)})`
               : `rgba(255, 255, 255, ${pAlpha.toFixed(3)})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
@@ -220,8 +222,8 @@ export function HeroSection() {
         ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
         ctx.fillStyle = isModern
           ? i % 4 === 0
-            ? `rgba(56, 189, 248, ${nodeAlpha.toFixed(3)})`
-            : `rgba(165, 180, 252, ${nodeAlpha.toFixed(3)})`
+            ? `rgba(${palette.secondaryRgb}, ${nodeAlpha.toFixed(3)})`
+            : `rgba(${palette.lightRgb}, ${nodeAlpha.toFixed(3)})`
           : `rgba(255, 255, 255, ${nodeAlpha.toFixed(3)})`;
         ctx.fill();
 
@@ -260,7 +262,7 @@ export function HeroSection() {
       window.removeEventListener('resize', onResize);
       window.clearTimeout(resizeTimer);
     };
-  }, [isModern, reducedMotion]);
+  }, [isModern, palette, reducedMotion]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -268,6 +270,18 @@ export function HeroSection() {
     pointerRef.current = {
       x: (e.clientX - rect.left) / rect.width,
       y: (e.clientY - rect.top) / rect.height,
+      active: true,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointerRef.current = {
+      x: (touch.clientX - rect.left) / rect.width,
+      y: (touch.clientY - rect.top) / rect.height,
       active: true,
     };
   };
@@ -281,8 +295,12 @@ export function HeroSection() {
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
+      onTouchStart={handleTouchMove}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handlePointerLeave}
+      style={isModern ? { backgroundColor: palette.bgHex } : undefined}
       className={`relative w-full min-h-[88vh] md:min-h-screen flex flex-col items-center justify-center overflow-hidden pt-28 pb-24 px-6 md:px-12 [contain:paint] ${
-        isModern ? 'bg-[#020617]' : 'bg-black'
+        isModern ? '' : 'bg-black'
       }`}
     >
       {/* Era-aligned ambient backdrop */}
@@ -291,7 +309,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-700"
         style={{
           background: isModern
-            ? 'radial-gradient(ellipse 75% 55% at 50% 35%, rgba(79, 70, 229, 0.24) 0%, rgba(15, 23, 42, 0.35) 50%, #020617 100%)'
+            ? `radial-gradient(ellipse 75% 55% at 50% 35%, rgba(${palette.primaryRgb}, 0.24) 0%, rgba(${palette.deepRgb}, 0.28) 50%, ${palette.bgHex} 100%)`
             : 'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(39, 39, 42, 0.42) 0%, rgba(9, 9, 11, 0.8) 55%, #000000 100%)',
         }}
       />
@@ -302,8 +320,7 @@ export function HeroSection() {
           aria-hidden
           className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[520px] rounded-full opacity-25 blur-3xl z-0 animate-[orbFloat_14s_ease-in-out_infinite]"
           style={{
-            background:
-              'radial-gradient(circle, rgba(99, 102, 241, 0.55) 0%, rgba(56, 189, 248, 0.18) 45%, transparent 70%)',
+            background: `radial-gradient(circle, rgba(${palette.primaryRgb}, 0.55) 0%, rgba(${palette.secondaryRgb}, 0.18) 45%, transparent 70%)`,
           }}
         />
       )}
@@ -330,40 +347,65 @@ export function HeroSection() {
       {/* Bottom edge fade into page */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-32 z-10 ${
-          isModern
-            ? 'bg-gradient-to-t from-[#020617] to-transparent'
-            : 'bg-gradient-to-t from-black to-transparent'
-        }`}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 z-10"
+        style={{
+          background: isModern
+            ? `linear-gradient(to top, ${palette.bgHex}, transparent)`
+            : 'linear-gradient(to top, #000000, transparent)',
+        }}
       />
 
       {/* Hero Foreground Content */}
       <div className="relative z-20 max-w-5xl w-full mx-auto flex flex-col items-center text-center">
         {/* Era / Availability Badge */}
         <div
+          style={
+            isModern
+              ? {
+                  backgroundColor: `rgba(${palette.deepRgb}, 0.45)`,
+                  borderColor: `rgba(${palette.lightRgb}, 0.32)`,
+                  color: `rgb(${palette.lightRgb})`,
+                  boxShadow: `0 0 25px rgba(${palette.primaryRgb}, 0.2)`,
+                }
+              : undefined
+          }
           className={`inline-flex items-center gap-3 px-4 py-2 rounded-full border mb-8 transition-colors duration-500 ${
             isModern
-              ? 'bg-indigo-950/50 border-indigo-400/30 text-indigo-200 shadow-[0_0_25px_rgba(99,102,241,0.18)]'
+              ? ''
               : 'bg-zinc-950/80 border-white/15 text-zinc-300'
           }`}
         >
           <span
+            style={
+              isModern
+                ? {
+                    backgroundColor: `rgb(${palette.secondaryRgb})`,
+                    boxShadow: `0 0 8px rgb(${palette.secondaryRgb})`,
+                  }
+                : undefined
+            }
             className={`w-1.5 h-1.5 rounded-full animate-[signalBlink_2s_ease-in-out_infinite] ${
-              isModern ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]' : 'bg-white'
+              isModern ? '' : 'bg-white'
             }`}
           />
           <span className="text-[10px] uppercase tracking-[0.35em] font-semibold">
             Full Stack &amp; DevOps Engineer
           </span>
-          {isModern && <Sparkles className="w-3 h-3 text-indigo-300" />}
+          {isModern && (
+            <Sparkles
+              className="w-3 h-3"
+              style={{ color: `rgb(${palette.lightRgb})` }}
+            />
+          )}
         </div>
 
         {/* Display Headline */}
         <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[7rem] font-bold tracking-tighter uppercase leading-[0.9] mb-6 select-none">
           Saad{' '}
           <span
+            style={isModern ? { color: `rgb(${palette.lightRgb})` } : undefined}
             className={`transition-colors duration-500 ${
-              isModern ? 'text-indigo-300/80' : 'text-zinc-500'
+              isModern ? '' : 'text-zinc-500'
             }`}
           >
             Shoaib.
@@ -384,9 +426,18 @@ export function HeroSection() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a
             href="#projects"
+            style={
+              isModern
+                ? {
+                    backgroundColor: palette.swatch,
+                    borderColor: `rgba(${palette.lightRgb}, 0.5)`,
+                    boxShadow: `0 0 30px rgba(${palette.primaryRgb}, 0.35)`,
+                  }
+                : undefined
+            }
             className={`group relative px-8 py-4 overflow-hidden rounded-full border transition-all duration-300 flex items-center justify-center cursor-pointer ${
               isModern
-                ? 'bg-indigo-600/90 border-indigo-400/50 text-white hover:border-indigo-300 shadow-[0_0_30px_rgba(99,102,241,0.3)]'
+                ? 'text-white hover:brightness-110'
                 : 'bg-white border-white text-black hover:bg-zinc-200'
             }`}
           >
@@ -398,9 +449,18 @@ export function HeroSection() {
 
           <a
             href="#contact"
+            style={
+              isModern
+                ? {
+                    backgroundColor: `rgba(${palette.deepRgb}, 0.35)`,
+                    borderColor: `rgba(${palette.primaryRgb}, 0.35)`,
+                    color: `rgb(${palette.lightRgb})`,
+                  }
+                : undefined
+            }
             className={`px-8 py-4 rounded-full border text-[10px] uppercase tracking-[0.3em] font-semibold transition-all duration-300 ${
               isModern
-                ? 'bg-slate-900/60 border-indigo-400/25 text-indigo-100 hover:border-indigo-400/60 hover:bg-indigo-950/60'
+                ? 'hover:brightness-125'
                 : 'bg-zinc-950/70 border-zinc-800 text-zinc-300 hover:border-white/50 hover:text-white'
             }`}
           >
@@ -413,9 +473,19 @@ export function HeroSection() {
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp (0315 1103929)"
             title="Chat on WhatsApp"
+            style={
+              isModern
+                ? {
+                    backgroundColor: `rgba(${palette.primaryRgb}, 0.14)`,
+                    borderColor: `rgba(${palette.lightRgb}, 0.35)`,
+                    color: `rgb(${palette.lightRgb})`,
+                    boxShadow: `0 0 24px rgba(${palette.primaryRgb}, 0.2)`,
+                  }
+                : undefined
+            }
             className={`group p-4 rounded-full border transition-all duration-300 flex items-center justify-center ${
               isModern
-                ? 'bg-emerald-500/10 border-emerald-400/35 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-300/70 shadow-[0_0_24px_rgba(16,185,129,0.2)]'
+                ? 'hover:brightness-125'
                 : 'bg-zinc-950/80 border-zinc-800 text-zinc-300 hover:bg-white hover:text-black hover:border-white'
             }`}
           >
@@ -427,20 +497,31 @@ export function HeroSection() {
       {/* Scroll Indicator */}
       <div className="absolute bottom-8 md:bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-50 z-20 pointer-events-none">
         <span
+          style={isModern ? { color: `rgb(${palette.lightRgb})` } : undefined}
           className={`text-[9px] uppercase tracking-[0.4em] font-medium ${
-            isModern ? 'text-indigo-300' : 'text-zinc-400'
+            isModern ? '' : 'text-zinc-400'
           }`}
         >
           Scroll
         </span>
         <div
+          style={
+            isModern ? { backgroundColor: `rgba(${palette.deepRgb}, 0.7)` } : undefined
+          }
           className={`relative w-px h-10 overflow-hidden ${
-            isModern ? 'bg-indigo-950' : 'bg-zinc-800/60'
+            isModern ? '' : 'bg-zinc-800/60'
           }`}
         >
           <div
-            className={`absolute inset-x-0 h-1/2 bg-gradient-to-b from-transparent to-transparent animate-[scrollLine_2s_linear_infinite] ${
-              isModern ? 'via-indigo-400' : 'via-white'
+            style={
+              isModern
+                ? {
+                    background: `linear-gradient(to bottom, transparent, rgb(${palette.lightRgb}), transparent)`,
+                  }
+                : undefined
+            }
+            className={`absolute inset-x-0 h-1/2 animate-[scrollLine_2s_linear_infinite] ${
+              isModern ? '' : 'bg-gradient-to-b from-transparent via-white to-transparent'
             }`}
           />
         </div>

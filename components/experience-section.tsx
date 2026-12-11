@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useEra } from '@/lib/era-context';
+import { MODERN_PALETTES } from '@/lib/modern-palettes';
 
 const experiences = [
   {
@@ -39,8 +40,9 @@ const experiences = [
 ];
 
 export function ExperienceSection() {
-  const { era } = useEra();
+  const { era, modernPalette } = useEra();
   const isModern = era === 'modern';
+  const palette = MODERN_PALETTES[modernPalette];
   const timelineRef = useRef<HTMLDivElement>(null);
   const beamRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -137,8 +139,11 @@ export function ExperienceSection() {
       <div ref={timelineRef} className="relative z-10">
         {/* Static track */}
         <div
+          style={
+            isModern ? { backgroundColor: `rgba(${palette.deepRgb}, 0.65)` } : undefined
+          }
           className={`absolute left-0 md:left-8 top-0 bottom-0 w-px ${
-            isModern ? 'bg-indigo-950/90' : 'bg-zinc-800/80'
+            isModern ? '' : 'bg-zinc-800/80'
           }`}
         />
 
@@ -146,10 +151,18 @@ export function ExperienceSection() {
         <div
           ref={beamRef}
           aria-hidden
-          style={{ transform: 'scaleY(0)' }}
+          style={{
+            transform: 'scaleY(0)',
+            ...(isModern
+              ? {
+                  background: `linear-gradient(to bottom, ${palette.swatch}, rgb(${palette.secondaryRgb}), ${palette.swatch})`,
+                  boxShadow: `0 0 12px rgba(${palette.primaryRgb}, 0.7)`,
+                }
+              : {}),
+          }}
           className={`absolute left-0 md:left-8 top-0 bottom-0 w-px origin-top will-change-transform ${
             isModern
-              ? 'bg-gradient-to-b from-indigo-400 via-sky-400 to-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.7)]'
+              ? ''
               : 'bg-gradient-to-b from-white via-zinc-200 to-white/70 shadow-[0_0_8px_rgba(255,255,255,0.4)]'
           }`}
         />
@@ -172,10 +185,15 @@ export function ExperienceSection() {
                   {/* Soft outer aura when filled */}
                   <span
                     aria-hidden
+                    style={
+                      isFilled && isModern
+                        ? { backgroundColor: `rgba(${palette.primaryRgb}, 0.25)` }
+                        : undefined
+                    }
                     className={`absolute w-6 h-6 rounded-full transition-all duration-700 ease-out ${
                       isFilled
                         ? isModern
-                          ? 'scale-100 opacity-100 bg-indigo-500/25'
+                          ? 'scale-100 opacity-100'
                           : 'scale-100 opacity-100 bg-white/15'
                         : 'scale-50 opacity-0'
                     }`}
@@ -183,30 +201,56 @@ export function ExperienceSection() {
 
                   {/* Outer ring */}
                   <div
+                    style={
+                      isModern
+                        ? isFilled
+                          ? {
+                              borderColor: `rgb(${palette.lightRgb})`,
+                              backgroundColor: palette.bgHex,
+                              boxShadow: `0 0 14px rgba(${palette.primaryRgb}, 0.85)`,
+                            }
+                          : {
+                              borderColor: `rgba(${palette.primaryRgb}, 0.35)`,
+                              backgroundColor: palette.bgHex,
+                            }
+                        : undefined
+                    }
                     className={`relative w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-all duration-500 ease-out ${
                       isFilled
                         ? isModern
-                          ? 'border-indigo-300 bg-indigo-950 scale-110 shadow-[0_0_14px_rgba(129,140,248,0.85)]'
+                          ? 'scale-110'
                           : 'border-white bg-black scale-110 shadow-[0_0_12px_rgba(255,255,255,0.65)]'
                         : isModern
-                          ? 'border-indigo-900 bg-slate-950 group-hover:border-indigo-400'
+                          ? ''
                           : 'border-zinc-700 bg-zinc-950 group-hover:border-zinc-400'
                     }`}
                   >
                     {/* Inner fill core */}
                     <span
+                      style={
+                        isModern ? { backgroundColor: `rgb(${palette.secondaryRgb})` } : undefined
+                      }
                       className={`w-2 h-2 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isFilled ? 'scale-100' : 'scale-0 group-hover:scale-50'
-                      } ${isModern ? 'bg-sky-300' : 'bg-white'}`}
+                      } ${isModern ? '' : 'bg-white'}`}
                     />
                   </div>
                 </div>
 
                 <span
+                  style={
+                    isFilled && isModern
+                      ? {
+                          color: `rgb(${palette.lightRgb})`,
+                          borderColor: `rgba(${palette.primaryRgb}, 0.45)`,
+                          backgroundColor: `rgba(${palette.deepRgb}, 0.45)`,
+                        }
+                      : undefined
+                  }
                   className={`inline-block text-[9px] uppercase tracking-[0.3em] font-bold mb-4 px-3 py-1.5 rounded-full border transition-colors duration-500 ${
                     isFilled
                       ? isModern
-                        ? 'text-indigo-200 border-indigo-400/40 bg-indigo-950/50'
+                        ? ''
                         : 'text-white border-white/30 bg-zinc-900/60'
                       : 'text-zinc-400 border-zinc-800/60 bg-zinc-900/30'
                   }`}

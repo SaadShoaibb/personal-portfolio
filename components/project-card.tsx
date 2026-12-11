@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useEra } from '@/lib/era-context';
+import { MODERN_PALETTES } from '@/lib/modern-palettes';
 import type { Project } from '@/lib/projects';
 
 const GithubIcon = ({ className }: { className?: string }) => (
@@ -125,10 +126,11 @@ export function ProjectCard({
   android,
   image,
 }: Project) {
-  const { era } = useEra();
+  const { era, modernPalette } = useEra();
   const [peeked, setPeeked] = useState(false);
   const [loadImage, setLoadImage] = useState(false);
   const isVintage = era === '1950s';
+  const palette = MODERN_PALETTES[modernPalette];
 
   const showWeb = Boolean(link && link !== ios && link !== android);
   const hasLabeledLinks = Boolean(linkLabel || (extraLinks && extraLinks.length > 0));
@@ -143,8 +145,24 @@ export function ProjectCard({
 
   const screenContent = (
     <>
-      <div className="absolute inset-0 bg-linear-to-br from-zinc-800 to-zinc-950 flex items-center justify-center p-6 transition-transform duration-500 group-hover:scale-[1.03]">
-        <span className="text-zinc-700 font-black text-3xl sm:text-5xl uppercase tracking-tighter italic opacity-25 group-hover:opacity-40 transition-opacity text-center leading-[0.9] whitespace-pre-line">
+      <div
+        style={
+          !isVintage
+            ? {
+                background: `linear-gradient(135deg, rgba(${palette.deepRgb}, 0.52) 0%, ${palette.bgHex} 100%)`,
+              }
+            : undefined
+        }
+        className={`absolute inset-0 flex items-center justify-center p-6 transition-transform duration-500 group-hover:scale-[1.03] ${
+          isVintage ? 'bg-linear-to-br from-zinc-800 to-zinc-950' : ''
+        }`}
+      >
+        <span
+          style={!isVintage ? { color: `rgba(${palette.lightRgb}, 0.2)` } : undefined}
+          className={`font-black text-3xl sm:text-5xl uppercase tracking-tighter italic group-hover:opacity-45 transition-opacity text-center leading-[0.9] whitespace-pre-line ${
+            isVintage ? 'text-zinc-700 opacity-25' : 'opacity-80'
+          }`}
+        >
           {watermark}
         </span>
       </div>
@@ -298,9 +316,13 @@ export function ProjectCard({
               if (!e.currentTarget.contains(e.relatedTarget as Node)) setPeeked(false);
             }}
             aria-label={`${title} — hover or tap to preview`}
-            className={`relative w-full aspect-[16/10] rounded-lg p-[3px] bg-gradient-to-b from-zinc-600 via-zinc-800 to-zinc-900 shadow-[0_0_0_1px_rgba(129,140,248,0.25),0_12px_40px_rgba(0,0,0,0.45)] cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-indigo-400/50 transition-shadow duration-300 group-hover:shadow-[0_0_0_1px_rgba(129,140,248,0.55),0_16px_48px_rgba(79,70,229,0.2)] ${
-              isRevealed ? 'shadow-[0_0_0_1px_rgba(129,140,248,0.55)]' : ''
-            }`}
+            style={{
+              background: `linear-gradient(to bottom, rgba(${palette.lightRgb}, 0.35), rgba(${palette.deepRgb}, 0.6), ${palette.bgHex})`,
+              boxShadow: isRevealed
+                ? `0 0 0 1px rgba(${palette.lightRgb}, 0.55), 0 16px 48px rgba(${palette.primaryRgb}, 0.22)`
+                : `0 0 0 1px rgba(${palette.lightRgb}, 0.25), 0 12px 40px rgba(0,0,0,0.45)`,
+            }}
+            className="relative w-full aspect-[16/10] rounded-lg p-[3px] cursor-pointer outline-none transition-shadow duration-300"
           >
             {/* Thin LED bezel + screen */}
             <div className="relative w-full h-full overflow-hidden rounded-md bg-zinc-950 border border-white/5">
@@ -312,7 +334,13 @@ export function ProjectCard({
                   isRevealed ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.9)]" />
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{
+                    backgroundColor: palette.swatch,
+                    boxShadow: `0 0 8px ${palette.swatch}`,
+                  }}
+                />
               </div>
 
               {/* Modern CTA — high contrast so it actually reads */}
@@ -321,11 +349,20 @@ export function ProjectCard({
                   isRevealed ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
                 }`}
               >
-                <div className="mx-3 mb-3 flex items-center justify-between gap-3 rounded-md border border-indigo-400/25 bg-indigo-950/80 px-3 py-2 backdrop-blur-sm">
-                  <span className="text-[9px] uppercase tracking-[0.28em] font-semibold text-indigo-100">
+                <div
+                  style={{
+                    borderColor: `rgba(${palette.lightRgb}, 0.3)`,
+                    backgroundColor: `rgba(${palette.deepRgb}, 0.85)`,
+                  }}
+                  className="mx-3 mb-3 flex items-center justify-between gap-3 rounded-md border px-3 py-2 backdrop-blur-sm"
+                >
+                  <span className="text-[9px] uppercase tracking-[0.28em] font-semibold text-white">
                     Hover to reveal
                   </span>
-                  <span className="text-[8px] uppercase tracking-[0.2em] text-indigo-300/80 hidden sm:inline">
+                  <span
+                    style={{ color: `rgb(${palette.lightRgb})` }}
+                    className="text-[8px] uppercase tracking-[0.2em] hidden sm:inline"
+                  >
                     Preview · Links
                   </span>
                 </div>

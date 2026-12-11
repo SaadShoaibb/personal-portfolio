@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { useEra } from '@/lib/era-context';
+import { MODERN_PALETTES } from '@/lib/modern-palettes';
 
 export function ContactHeader() {
-  const { era } = useEra();
+  const { era, modernPalette } = useEra();
   const isModern = era === 'modern';
+  const palette = MODERN_PALETTES[modernPalette];
   const [isLit, setIsLit] = useState(false);
 
   return (
@@ -13,12 +15,12 @@ export function ContactHeader() {
       {/* Ambient spotlight cast by the bulb / beacon */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[340px] sm:w-[480px] h-[260px] rounded-full blur-3xl transition-all duration-700 ease-out ${
+        className={`pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[260px] md:w-[480px] h-[240px] md:h-[260px] rounded-full blur-3xl transition-all duration-700 ease-out ${
           isLit ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
         }`}
         style={{
           background: isModern
-            ? 'radial-gradient(ellipse at 50% 25%, rgba(99, 102, 241, 0.28) 0%, rgba(56, 189, 248, 0.1) 45%, transparent 72%)'
+            ? `radial-gradient(ellipse at 50% 25%, rgba(${palette.primaryRgb}, 0.28) 0%, rgba(${palette.secondaryRgb}, 0.1) 45%, transparent 72%)`
             : 'radial-gradient(ellipse at 50% 25%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 72%)',
         }}
       />
@@ -34,13 +36,23 @@ export function ContactHeader() {
         {/* Custom Era-Aligned Hover Pill + Periodic Hint when Off */}
         <span
           aria-hidden
+          style={
+            isModern
+              ? {
+                  backgroundColor: `${palette.bgHex}eb`,
+                  borderColor: `rgba(${palette.primaryRgb}, 0.4)`,
+                  color: `rgb(${palette.lightRgb})`,
+                  boxShadow: `0 0 20px rgba(${palette.primaryRgb}, 0.3)`,
+                }
+              : undefined
+          }
           className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full border text-[9px] uppercase tracking-[0.25em] font-semibold transition-all duration-300 ${
             !isLit
               ? 'animate-[hintPeek_6s_ease-in-out_infinite] group-hover/bulb:animate-none'
               : 'opacity-0 translate-y-1.5'
           } group-hover/bulb:opacity-100 group-hover/bulb:translate-y-0 ${
             isModern
-              ? 'bg-indigo-950/90 border-indigo-400/35 text-indigo-200 shadow-[0_0_20px_rgba(99,102,241,0.3)]'
+              ? ''
               : 'bg-zinc-950/95 border-white/20 text-zinc-200 shadow-[0_4px_16px_rgba(0,0,0,0.8)]'
           }`}
         >
@@ -48,38 +60,61 @@ export function ContactHeader() {
         </span>
 
         {isModern ? (
-          /* ─── Modern Era: Floating Inductive Halo & Cyan/Indigo Core ─── */
+          /* ─── Modern Era: Floating Inductive Halo & Dynamic Palette Core ─── */
           <div className="relative flex flex-col items-center">
-            <div className="w-px h-8 bg-gradient-to-b from-transparent via-indigo-400/50 to-indigo-300 transition-all duration-500 group-hover/bulb:h-9" />
             <div
-              className={`relative w-12 h-12 rounded-full flex items-center justify-center border transition-all duration-500 group-hover/bulb:scale-110 ${
+              className="w-px h-8 transition-all duration-500 group-hover/bulb:h-9"
+              style={{
+                background: `linear-gradient(to bottom, transparent, rgba(${palette.lightRgb}, 0.7))`,
+              }}
+            />
+            <div
+              style={
                 isLit
-                  ? 'border-indigo-400/60 bg-indigo-950/70 shadow-[0_0_28px_rgba(99,102,241,0.55),0_0_60px_rgba(56,189,248,0.22)] group-hover/bulb:border-sky-300/80 group-hover/bulb:shadow-[0_0_38px_rgba(99,102,241,0.85),0_0_75px_rgba(56,189,248,0.38)]'
-                  : 'border-slate-700/60 bg-slate-950/80 shadow-none group-hover/bulb:border-indigo-400/40'
-              }`}
+                  ? {
+                      borderColor: `rgba(${palette.lightRgb}, 0.7)`,
+                      backgroundColor: palette.bgHex,
+                      boxShadow: `0 0 28px rgba(${palette.primaryRgb}, 0.6), 0 0 60px rgba(${palette.secondaryRgb}, 0.25)`,
+                    }
+                  : {
+                      borderColor: `rgba(${palette.primaryRgb}, 0.25)`,
+                      backgroundColor: palette.bgHex,
+                    }
+              }
+              className="relative w-12 h-12 rounded-full flex items-center justify-center border transition-all duration-500 group-hover/bulb:scale-110"
             >
               {/* Periodic inductive sonar pulse when turned off */}
               {!isLit && (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-full border border-indigo-400/60 animate-[hintRipple_6s_ease-out_infinite] group-hover/bulb:animate-none"
+                  style={{ borderColor: `rgba(${palette.primaryRgb}, 0.6)` }}
+                  className="pointer-events-none absolute inset-0 rounded-full border animate-[hintRipple_6s_ease-out_infinite] group-hover/bulb:animate-none"
                 />
               )}
 
               {/* Inner orbital ring */}
               <div
+                style={{
+                  borderColor: isLit
+                    ? `rgba(${palette.secondaryRgb}, 0.8)`
+                    : 'rgba(100, 116, 139, 0.45)',
+                }}
                 className={`w-7 h-7 rounded-full border border-dashed transition-all duration-700 flex items-center justify-center group-hover/bulb:rotate-90 ${
-                  isLit
-                    ? 'border-sky-300/75 scale-100'
-                    : 'border-slate-700 scale-90 group-hover/bulb:border-indigo-400/50'
+                  isLit ? 'scale-100' : 'scale-90'
                 }`}
               >
                 {/* Luminous core */}
                 <span
+                  style={{
+                    backgroundColor: isLit
+                      ? `rgb(${palette.secondaryRgb})`
+                      : `rgba(${palette.primaryRgb}, 0.7)`,
+                    boxShadow: isLit ? `0 0 12px ${palette.swatch}` : undefined,
+                  }}
                   className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${
                     isLit
-                      ? 'bg-sky-300 shadow-[0_0_12px_#7dd3fc] scale-100 group-hover/bulb:scale-125 group-hover/bulb:bg-white'
-                      : 'bg-indigo-400/70 scale-75 animate-[filamentSpark_6s_ease-in-out_infinite] group-hover/bulb:bg-indigo-300 group-hover/bulb:animate-none'
+                      ? 'scale-100 group-hover/bulb:scale-125'
+                      : 'scale-75 animate-[filamentSpark_6s_ease-in-out_infinite] group-hover/bulb:animate-none'
                   }`}
                 />
               </div>
@@ -172,7 +207,7 @@ export function ContactHeader() {
       </button>
 
       {/* Headline */}
-      <h2 className="relative z-10 text-5xl md:text-8xl font-bold tracking-tighter uppercase mb-12 leading-none">
+      <h2 className="relative z-10 text-4xl md:text-8xl font-bold tracking-tighter uppercase mb-10 md:mb-12 leading-none max-w-full">
         Start a <br />
         <span className={`outline-text ${isLit ? 'outline-text--lit' : ''}`}>
           Conversation

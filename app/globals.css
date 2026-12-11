@@ -8,12 +8,13 @@
 
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background: #000000;
     color: #ffffff;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -33,10 +34,22 @@
     background: #3f3f46;
   }
 
-  /* ── Modern Theme (Premium Midnight Indigo) ── */
+  /* ── Modern Theme (Dynamic Color Palettes) ── */
   .theme-modern {
-    --color-black: #020617;
-    --color-zinc-950: #050816;
+    --modern-bg: #020617;
+    --modern-surface: #050816;
+    --modern-accent: #6366f1;
+    --modern-accent-light: #818cf8;
+    --modern-accent-soft: #a5b4fc;
+    --modern-rgb: 99, 102, 241;
+    --modern-light-rgb: 129, 140, 248;
+    --modern-sec-rgb: 56, 189, 248;
+    --modern-deep-rgb: 49, 46, 129;
+    --modern-nav-a: rgba(30, 27, 75, 0.9);
+    --modern-nav-b: rgba(15, 23, 42, 0.95);
+
+    --color-black: var(--modern-bg);
+    --color-zinc-950: var(--modern-surface);
     --color-zinc-900: #1e1b4b;
     --color-zinc-800: #1e293b;
     --color-zinc-700: #334155;
@@ -46,24 +59,85 @@
     --color-zinc-300: #cbd5e1;
     --color-white: #ffffff;
 
-    /* Solid base only — ambient glow lives on a fixed layer so it never bands into "sections" */
-    background-color: #020617 !important;
+    background-color: var(--modern-bg) !important;
     background-image: none !important;
     color: #e2e8f0;
     isolation: isolate;
   }
 
-  .theme-modern::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 90% 55% at 50% 0%, rgba(49, 46, 129, 0.55) 0%, transparent 55%),
-      radial-gradient(ellipse 45% 40% at 0% 35%, rgba(30, 27, 75, 0.45) 0%, transparent 60%),
-      radial-gradient(ellipse 45% 40% at 100% 75%, rgba(30, 27, 75, 0.4) 0%, transparent 60%),
-      #020617;
+  .theme-modern[data-palette="sky"] {
+    --modern-bg: #082038;
+    --modern-surface: #0b2947;
+    --modern-accent: #38bdf8;
+    --modern-accent-light: #7dd3fc;
+    --modern-accent-soft: #bae6fd;
+    --modern-rgb: 56, 189, 248;
+    --modern-light-rgb: 186, 230, 253;
+    --modern-sec-rgb: 103, 232, 249;
+    --modern-deep-rgb: 14, 116, 144;
+    --modern-nav-a: rgba(14, 116, 144, 0.85);
+    --modern-nav-b: rgba(8, 32, 56, 0.95);
+    --color-zinc-900: #0c4a6e;
+  }
+
+  .theme-modern[data-palette="emerald"] {
+    --modern-bg: #06281e;
+    --modern-surface: #083326;
+    --modern-accent: #34d399;
+    --modern-accent-light: #6ee7b7;
+    --modern-accent-soft: #a7f3d0;
+    --modern-rgb: 52, 211, 153;
+    --modern-light-rgb: 167, 243, 208;
+    --modern-sec-rgb: 94, 234, 212;
+    --modern-deep-rgb: 6, 95, 70;
+    --modern-nav-a: rgba(6, 95, 70, 0.88);
+    --modern-nav-b: rgba(6, 40, 30, 0.95);
+    --color-zinc-900: #065f46;
+  }
+
+  .theme-modern[data-palette="violet"] {
+    --modern-bg: #190c33;
+    --modern-surface: #211042;
+    --modern-accent: #c084fc;
+    --modern-accent-light: #d8b4fe;
+    --modern-accent-soft: #e9d5ff;
+    --modern-rgb: 192, 132, 252;
+    --modern-light-rgb: 233, 213, 255;
+    --modern-sec-rgb: 244, 114, 182;
+    --modern-deep-rgb: 107, 33, 168;
+    --modern-nav-a: rgba(107, 33, 168, 0.85);
+    --modern-nav-b: rgba(25, 12, 51, 0.95);
+    --color-zinc-900: #4c1d95;
+  }
+
+  .theme-modern[data-palette="crimson"] {
+    --modern-bg: #240814;
+    --modern-surface: #2d0b1a;
+    --modern-accent: #fb7185;
+    --modern-accent-light: #fda4af;
+    --modern-accent-soft: #fecdd3;
+    --modern-rgb: 251, 113, 133;
+    --modern-light-rgb: 254, 205, 211;
+    --modern-sec-rgb: 253, 186, 116;
+    --modern-deep-rgb: 159, 18, 57;
+    --modern-nav-a: rgba(159, 18, 57, 0.85);
+    --modern-nav-b: rgba(36, 8, 20, 0.95);
+    --color-zinc-900: #881337;
+  }
+
+  .theme-modern[data-palette="amber"] {
+    --modern-bg: #211405;
+    --modern-surface: #291907;
+    --modern-accent: #fbbf24;
+    --modern-accent-light: #fcd34d;
+    --modern-accent-soft: #fef08a;
+    --modern-rgb: 251, 191, 36;
+    --modern-light-rgb: 254, 240, 138;
+    --modern-sec-rgb: 253, 186, 116;
+    --modern-deep-rgb: 146, 64, 14;
+    --modern-nav-a: rgba(146, 64, 14, 0.85);
+    --modern-nav-b: rgba(33, 20, 5, 0.95);
+    --color-zinc-900: #78350f;
   }
 
   .theme-modern h1, 
@@ -71,19 +145,19 @@
   .theme-modern h3, 
   .theme-modern h4 {
     color: #ffffff;
-    text-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
+    text-shadow: 0 0 30px rgba(var(--modern-rgb), 0.22);
   }
 
   .theme-modern .border-zinc-800 {
-    border-color: rgba(99, 102, 241, 0.15);
+    border-color: rgba(var(--modern-rgb), 0.18);
   }
   
   .theme-modern .group-hover\:border-zinc-500:hover {
-    border-color: #818cf8; /* Indigo 400 */
+    border-color: var(--modern-accent-light);
   }
 
   .theme-modern ::-webkit-scrollbar-track {
-    background: #020617;
+    background: var(--modern-bg);
   }
   .theme-modern ::-webkit-scrollbar-thumb {
     background: #1e293b;
@@ -93,18 +167,18 @@
   }
 
   .theme-modern ::selection {
-    background: #6366f1;
+    background: var(--modern-accent);
     color: white;
   }
 
   /* ── Modern Navbar Overrides ── */
   .theme-modern nav {
-    background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.95)) !important;
+    background: linear-gradient(135deg, var(--modern-nav-a), var(--modern-nav-b)) !important;
     backdrop-filter: blur(6px) !important;
-    border: 1px solid rgba(129, 140, 248, 0.3) !important;
+    border: 1px solid rgba(var(--modern-light-rgb), 0.3) !important;
     box-shadow:
       0 8px 24px rgba(0, 0, 0, 0.35),
-      0 0 0 1px rgba(99, 102, 241, 0.1) !important;
+      0 0 0 1px rgba(var(--modern-rgb), 0.12) !important;
   }
 
   .theme-modern nav Link,
@@ -115,11 +189,11 @@
 
   .theme-modern nav a:hover {
     color: #ffffff !important;
-    text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+    text-shadow: 0 0 10px rgba(var(--modern-rgb), 0.55);
   }
 
   .theme-modern .outline-text {
-    -webkit-text-stroke: 1px rgba(129, 140, 248, 0.5);
+    -webkit-text-stroke: 1px rgba(var(--modern-light-rgb), 0.5);
   }
 }
 
@@ -199,15 +273,11 @@ main > section {
   contain-intrinsic-size: auto 800px;
 }
 
-/* Low-end / mobile: kill expensive blur + layered glows */
+/* Low-end / mobile: kill expensive blur */
 .perf-lite nav,
 .perf-lite button {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-
-.perf-lite.theme-modern::before {
-  background: #020617 !important;
 }
 
 /* Soften transitions on lite devices, but never kill the TV era overlay */

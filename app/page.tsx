@@ -13,22 +13,22 @@ import "./outline-text.css";
 
 export default function Home() {
   return (
-    <main className="min-h-screen text-white">
+    <main className="min-h-screen text-white overflow-x-clip">
       <Navbar />
 
       <HeroSection />
 
       {/* Expertise */}
-      <section id="expertise" className="max-w-5xl mx-auto px-10 md:px-20 pt-16 md:pt-44 pb-16 md:pb-36 [content-visibility:visible]">
+      <section id="expertise" className="max-w-5xl mx-auto px-6 md:px-20 pt-16 md:pt-44 pb-16 md:pb-36 [content-visibility:visible]">
         <ExpertiseSection />
       </section>
 
       {/* Projects */}
-      <section id="projects" className="max-w-5xl mx-auto px-10 md:px-20 py-20 md:py-36 border-t border-white/5">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 gap-12">
+      <section id="projects" className="max-w-5xl mx-auto px-6 md:px-20 py-20 md:py-36 border-t border-white/5 overflow-x-clip">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 md:mb-24 gap-10 md:gap-12">
           <div>
             <h2 className="text-xs uppercase tracking-[0.5em] text-zinc-400 mb-6 font-medium">Selected Work</h2>
-            <h3 className="text-5xl md:text-7xl font-bold tracking-tighter leading-none">
+            <h3 className="text-4xl md:text-7xl font-bold tracking-tighter leading-none">
               Solutions <span className="text-zinc-500">&amp; Proofs.</span>
             </h3>
           </div>
@@ -61,20 +61,20 @@ export default function Home() {
       </section>
 
       {/* Experience */}
-      <section id="experience" className="max-w-5xl mx-auto px-10 md:px-20 py-20 md:py-36 border-t border-white/5">
+      <section id="experience" className="max-w-5xl mx-auto px-6 md:px-20 py-20 md:py-36 border-t border-white/5 overflow-x-clip">
         <ExperienceSection />
       </section>
 
       {/* Contact */}
-      <section id="contact" className="max-w-5xl mx-auto px-10 md:px-20 py-24 md:py-44 border-t border-white/5 text-center">
+      <section id="contact" className="max-w-5xl mx-auto px-6 md:px-20 py-24 md:py-44 border-t border-white/5 text-center overflow-x-clip">
         <div className="flex flex-col items-center">
           <ContactHeader />
-          <div className="group relative">
+          <div className="group relative max-w-full">
             <a
               href="mailto:binshoaibsaad@gmail.com?subject=Project%20Inquiry"
-              className="inline-flex items-center gap-3 text-lg md:text-2xl font-light tracking-tight hover:text-zinc-300 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 md:gap-3 text-base md:text-2xl font-light tracking-tight hover:text-zinc-300 transition-colors cursor-pointer break-all md:break-normal"
             >
-              <Mail className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />
+              <Mail className="w-4 h-4 md:w-5 md:h-5 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity" />
               <span>binshoaibsaad@gmail.com</span>
             </a>
             <div className="pointer-events-none absolute -bottom-2 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-500" />
@@ -86,25 +86,25 @@ export default function Home() {
         <ContactForm />
       </section>
 
-      <footer className="max-w-5xl mx-auto px-10 md:px-20 py-14 border-t border-white/5">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8 text-[10px] uppercase tracking-[0.4em] text-zinc-500 text-center md:text-left">
-          <p>© 2026 Saad Shoaib • Architecting Digital Experiences</p>
-          <div className="flex gap-10">
-            <a href="https://github.com/SaadShoaibb" target="_blank" className="hover:text-white transition-colors relative group">
+      <footer className="max-w-5xl mx-auto px-6 md:px-20 pt-12 pb-24 md:py-14 border-t border-white/5">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-6 md:gap-8 text-[10px] uppercase tracking-[0.22em] md:tracking-[0.4em] text-zinc-500 text-center md:text-left">
+          <p className="leading-relaxed">© 2026 Saad Shoaib • Architecting Digital Experiences</p>
+          <div className="flex flex-wrap items-center justify-center md:flex-nowrap md:justify-end gap-x-6 gap-y-3 md:gap-10">
+            <a href="https://github.com/SaadShoaibb" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group py-1">
               GitHub
-              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
             </a>
-            <a href="https://www.linkedin.com/in/saadshoaibb/" target="_blank" className="hover:text-white transition-colors relative group">
+            <a href="https://www.linkedin.com/in/saadshoaibb/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group py-1">
               LinkedIn
-              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
             </a>
-            <a href="https://instagram.com/saadshoaibb" target="_blank" className="hover:text-white transition-colors relative group">
+            <a href="https://instagram.com/saadshoaibb" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group py-1">
               Instagram
-              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
             </a>
-            <a href="https://wa.me/923151103929" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group">
+            <a href="https://wa.me/923151103929" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors relative group py-1">
               WhatsApp
-              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-white group-hover:w-full transition-all duration-300" />
             </a>
           </div>
         </div>

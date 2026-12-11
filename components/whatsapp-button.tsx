@@ -28,18 +28,18 @@ export function WhatsAppContactButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp at 03151103929"
-      className={`group mt-8 inline-flex items-center gap-3.5 px-7 py-3.5 rounded-full border transition-all duration-300 ${
+      className={`group mt-8 inline-flex items-center justify-center gap-3 md:gap-3.5 px-5 md:px-7 py-3.5 rounded-full border max-w-full transition-all duration-300 ${
         isModern
           ? 'bg-emerald-500/10 border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/20 hover:border-emerald-300/70 shadow-[0_0_24px_rgba(16,185,129,0.18)]'
           : 'bg-zinc-900/80 border-zinc-700 text-zinc-200 hover:bg-white hover:text-black hover:border-white'
       }`}
     >
       <WhatsAppIcon
-        className={`w-4 h-4 transition-transform duration-300 group-hover:scale-110 ${
+        className={`w-4 h-4 shrink-0 transition-transform duration-300 group-hover:scale-110 ${
           isModern ? 'text-emerald-400' : 'text-current'
         }`}
       />
-      <span className="text-[11px] uppercase tracking-[0.25em] font-semibold">
+      <span className="text-[10px] md:text-[11px] uppercase tracking-[0.18em] md:tracking-[0.25em] font-semibold whitespace-nowrap">
         WhatsApp • 0315 1103929
       </span>
       <ArrowUpRight className="w-3.5 h-3.5 opacity-60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />

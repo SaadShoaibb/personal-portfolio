@@ -1,9 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useEra } from '@/lib/era-context';
+import { MODERN_PALETTES } from '@/lib/modern-palettes';
 
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const { era, modernPalette } = useEra();
+  const isModern = era === 'modern';
+  const palette = MODERN_PALETTES[modernPalette];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,6 +41,14 @@ export function ContactForm() {
           type="text"
           id="name"
           name="name"
+          style={
+            isModern
+              ? {
+                  backgroundColor: `rgba(${palette.deepRgb}, 0.35)`,
+                  borderColor: `rgba(${palette.primaryRgb}, 0.25)`,
+                }
+              : undefined
+          }
           className="w-full bg-zinc-900/50 border border-zinc-800 focus:border-zinc-500 rounded-xl px-5 py-4 text-sm text-zinc-300 outline-none transition-colors"
           placeholder="John Doe"
         />
@@ -48,6 +61,14 @@ export function ContactForm() {
           type="email"
           id="email"
           name="email"
+          style={
+            isModern
+              ? {
+                  backgroundColor: `rgba(${palette.deepRgb}, 0.35)`,
+                  borderColor: `rgba(${palette.primaryRgb}, 0.25)`,
+                }
+              : undefined
+          }
           className="w-full bg-zinc-900/50 border border-zinc-800 focus:border-zinc-500 rounded-xl px-5 py-4 text-sm text-zinc-300 outline-none transition-colors"
           placeholder="john@example.com"
         />
@@ -60,6 +81,14 @@ export function ContactForm() {
           id="message"
           name="message"
           rows={4}
+          style={
+            isModern
+              ? {
+                  backgroundColor: `rgba(${palette.deepRgb}, 0.35)`,
+                  borderColor: `rgba(${palette.primaryRgb}, 0.25)`,
+                }
+              : undefined
+          }
           className="w-full bg-zinc-900/50 border border-zinc-800 focus:border-zinc-500 rounded-xl px-5 py-4 text-sm text-zinc-300 outline-none transition-colors resize-none"
           placeholder="Tell me about your project..."
         />
@@ -68,7 +97,16 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "loading" || status === "success"}
-        className="relative overflow-hidden w-full bg-white text-black font-semibold tracking-wide rounded-xl py-4 flex items-center justify-center transition-transform active:scale-95 disabled:opacity-70 disabled:active:scale-100"
+        style={
+          isModern
+            ? {
+                backgroundColor: palette.swatch,
+                color: '#ffffff',
+                boxShadow: `0 0 28px rgba(${palette.primaryRgb}, 0.3)`,
+              }
+            : undefined
+        }
+        className="relative overflow-hidden w-full bg-white text-black font-semibold tracking-wide rounded-xl py-4 flex items-center justify-center transition-all cursor-pointer active:scale-95 hover:brightness-110 disabled:opacity-70 disabled:active:scale-100"
       >
         {status === "idle" && "Send Message"}
         {status === "loading" && (
