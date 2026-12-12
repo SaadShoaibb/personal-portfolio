@@ -119,7 +119,7 @@ export function ExperienceSection() {
       <div
         className={`absolute right-[-10%] sm:right-[-5%] md:right-0 top-[11%] md:top-[20%] w-[180px] sm:w-[250px] md:w-[350px] lg:w-[450px] transition-all duration-700 pointer-events-none md:pointer-events-auto z-0 -translate-y-8 
           ${era === '1950s' 
-            ? 'opacity-20 sm:opacity-30 md:opacity-40 grayscale hover:grayscale-0' 
+            ? 'opacity-50 sm:opacity-50 md:opacity-50 grayscale hover:grayscale-0' 
             : 'opacity-80 md:opacity-100 grayscale-0'
           }`}
         style={{ WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)', maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)' }}
