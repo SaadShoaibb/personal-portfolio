@@ -44,6 +44,7 @@ export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inViewRef = useRef(true);
+  const resumeLoopRef = useRef<(() => void) | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0.5,
     y: 0.5,
@@ -56,7 +57,11 @@ export function HeroSection() {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inViewRef.current = entry.isIntersecting;
+        const visible = entry.isIntersecting;
+        inViewRef.current = visible;
+        if (visible && !document.hidden) {
+          resumeLoopRef.current?.();
+        }
       },
       { threshold: 0.02 }
     );
@@ -182,13 +187,15 @@ export function HeroSection() {
         const pulse = 0.75 + 0.25 * Math.sin(t * 1.6 + n.phase);
         const nodeAlpha = n.alpha * pulse;
 
-        // Connections
+        // Connections (squared-distance check avoids unnecessary sqrt calls)
+        const maxDistSq = maxDist * maxDist;
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
           const dx = n.x - m.x;
           const dy = n.y - m.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxDist) {
+          const distSq = dx * dx + dy * dy;
+          if (distSq < maxDistSq) {
+            const dist = Math.sqrt(distSq);
             const lineAlpha = (1 - dist / maxDist) * (isModern ? 0.22 : 0.14);
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
@@ -203,9 +210,13 @@ export function HeroSection() {
 
         // Pointer tether
         if (pointerRef.current.active) {
-          const pd = Math.hypot(px - n.x, py - n.y);
-          if (pd < maxDist * 1.15) {
-            const pAlpha = (1 - pd / (maxDist * 1.15)) * (isModern ? 0.35 : 0.22);
+          const pdx = px - n.x;
+          const pdy = py - n.y;
+          const pMax = maxDist * 1.15;
+          const pDistSq = pdx * pdx + pdy * pdy;
+          if (pDistSq < pMax * pMax) {
+            const pd = Math.sqrt(pDistSq);
+            const pAlpha = (1 - pd / pMax) * (isModern ? 0.35 : 0.22);
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(px, py);
@@ -249,16 +260,31 @@ export function HeroSection() {
     }
 
     const loop = (now: number) => {
-      if (inViewRef.current && !document.hidden) {
-        drawFrame(now);
-      }
+      rafId = 0;
+      if (!inViewRef.current || document.hidden) return;
+      drawFrame(now);
       rafId = window.requestAnimationFrame(loop);
     };
 
-    rafId = window.requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (!rafId && inViewRef.current && !document.hidden) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    };
+
+    resumeLoopRef.current = startLoop;
+
+    const onVisibility = () => {
+      if (!document.hidden && inViewRef.current) startLoop();
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      resumeLoopRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
       window.clearTimeout(resizeTimer);
     };

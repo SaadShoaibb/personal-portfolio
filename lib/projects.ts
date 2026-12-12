@@ -87,7 +87,7 @@ export const projects: Project[] = [
   },
   {
     title: "Uvard Platform",
-    category: "Client • Web Application",
+    category: "Agency • Evolisyss • Web Application",
     description: "Enterprise web application for a Canadian client. Features robust infrastructure, seamless API integrations, and scalable database architecture.",
     tags: ["Next.js", "Prisma", "PostgreSQL", "Hostinger VPS"],
     link: "https://uvard.com",
@@ -103,7 +103,7 @@ export const projects: Project[] = [
   },
   {
     title: "Uvard Mobile",
-    category: "Client • Native App",
+    category: "Agency • Evolisyss • Native App",
     description: "Companion mobile application for the Uvard ecosystem, deployed live on the Google Play Store. Provides seamless native user experiences.",
     tags: ["React Native", "API Integration", "Mobile Dev"],
     link: "https://play.google.com/store/apps/details?id=com.uvard.mobile&hl=en",
@@ -120,10 +120,11 @@ export const projects: Project[] = [
   },
   {
     title: "Evolisyss Agency Platform",
-    category: "Agency • Digital Portfolio",
+    category: "Agency • Evolisyss • Digital Portfolio",
     description: "Official software agency portfolio site featuring immersive 3D, complex GSAP physics, and highly interactive web animations.",
     tags: ["Next.js", "Framer Motion", "ThreeJS", "GSAP"],
-    link: "https://evolisyss.com",
+    link: "https://evolisyss-portfolio.vercel.app/",
+    image: "/projects/evolisyss.webp",
   },
   {
     title: "CraftyAI Suite",
@@ -153,21 +154,21 @@ export const projects: Project[] = [
   },
   {
     title: "Plan-a Finance App",
-    category: "Client • Native Mobile App",
+    category: "Personal • Project Template • Native Mobile App",
     description: "Frontend architecture for a robust micro-loan mobile application for a Chinese corporation. Features highly optimized native layouts.",
     tags: ["React Native", "NativeWind", "React Native Paper"],
     github: "https://github.com/SaadShoaibb/plana-frontend",
   },
   {
     title: "Food-Delivery App",
-    category: "Client • Mobile Infrastructure",
+    category: "Personal • Project Template • Mobile Infrastructure",
     description: "A comprehensive UAE/US-based food delivery mobile application architecture, built to support complex multi-vendor workflows and logistics routing.",
     tags: ["React Native", "Mobile App Dev", "UI/UX", "Logistics"],
     github: "https://github.com/SaadShoaibb/food-delivery-app",
   },
   {
     title: "Fatboy Chef",
-    category: "Client • Web Application",
+    category: "Agency • Evolisyss • Web Application",
     description: "A highly interactive frontend portfolio and booking platform for a German-based Pakistani chef, featuring advanced GSAP and Framer Motion animations.",
     tags: ["Next.js", "TailwindCSS", "GSAP", "Framer Motion"],
     link: "https://fatboy-chef.vercel.app/",

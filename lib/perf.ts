@@ -27,13 +27,6 @@ export function detectLowEndDevice(): boolean {
 
     if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) return true;
     if (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) return true;
-
-    // No usable WebGL → never mount Spline
-    const canvas = document.createElement('canvas');
-    const gl =
-      canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true }) ||
-      canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: true });
-    if (!gl) return true;
   } catch {
     return true;
   }

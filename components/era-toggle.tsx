@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Palette, Tv } from 'lucide-react';
 import { useEra } from '@/lib/era-context';
 import { MODERN_PALETTE_LIST, MODERN_PALETTES } from '@/lib/modern-palettes';
@@ -8,14 +8,38 @@ import { MODERN_PALETTE_LIST, MODERN_PALETTES } from '@/lib/modern-palettes';
 export function EraToggle() {
   const { era, modernPalette, setModernPalette, toggleEra, isTransitioning } = useEra();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const paletteRef = useRef<HTMLDivElement>(null);
   const isModern = era === 'modern';
   const activeTokens = MODERN_PALETTES[modernPalette];
+
+  useEffect(() => {
+    if (!isPaletteOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (paletteRef.current && !paletteRef.current.contains(e.target as Node)) {
+        setIsPaletteOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsPaletteOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPaletteOpen]);
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 md:-translate-x-0 md:left-auto md:right-10 z-50 flex items-center gap-2.5">
       {/* Compact Palette Trigger + Popover (Modern Era only) */}
       {isModern && (
-        <div className="relative">
+        <div ref={paletteRef} className="relative">
           {isPaletteOpen && (
             <div
               role="group"

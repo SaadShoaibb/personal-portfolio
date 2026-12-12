@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useEra } from '@/lib/era-context';
 import { MODERN_PALETTES } from '@/lib/modern-palettes';
@@ -129,12 +129,41 @@ export function ProjectCard({
   const { era, modernPalette } = useEra();
   const [peeked, setPeeked] = useState(false);
   const [loadImage, setLoadImage] = useState(false);
+  const [inFocus, setInFocus] = useState(false);
+  const screenRef = useRef<HTMLDivElement>(null);
   const isVintage = era === '1950s';
   const palette = MODERN_PALETTES[modernPalette];
+
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const active = entry.isIntersecting;
+        setInFocus(active);
+        if (active && image) {
+          setLoadImage(true);
+        }
+        if (!active) {
+          setPeeked(false);
+        }
+      },
+      {
+        root: null,
+        rootMargin: '-28% 0px -28% 0px',
+        threshold: 0.05,
+      }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [image, era]);
 
   const showWeb = Boolean(link && link !== ios && link !== android);
   const hasLabeledLinks = Boolean(linkLabel || (extraLinks && extraLinks.length > 0));
   const hasActions = Boolean(showWeb || github || ios || android || hasLabeledLinks);
+  const isScreenOpen = peeked || inFocus;
   const isRevealed = peeked;
 
   const armImage = () => {
@@ -169,16 +198,72 @@ export function ProjectCard({
 
       {image && loadImage && (
         <div
-          className={`absolute inset-0 bg-zinc-950 flex items-center justify-center p-3 sm:p-4 transition-opacity duration-500 ${
-            isRevealed ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+          className={`absolute inset-0 bg-zinc-950 flex items-center justify-center p-3 sm:p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isScreenOpen
+              ? 'opacity-100 scale-100'
+              : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
           }`}
         >
           <img
             src={image}
             alt={title}
+            loading="lazy"
             decoding="async"
             className={`w-full h-full object-contain ${isVintage ? 'grayscale' : 'grayscale-0'}`}
           />
+        </div>
+      )}
+
+      {/* Creative TV / LED shutter overlays (desktop & mobile, never block image rendering) */}
+      {isVintage ? (
+        <>
+          {/* Top & bottom CRT curtains that open from center when in focus or hovered */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-black/90 origin-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10 ${
+              isScreenOpen ? 'scale-y-0' : 'scale-y-100 group-hover:scale-y-0'
+            }`}
+          />
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-black/90 origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10 ${
+              isScreenOpen ? 'scale-y-0' : 'scale-y-100 group-hover:scale-y-0'
+            }`}
+          />
+        </>
+      ) : (
+        /* Modern LED vertical wake-up veil */
+        <div
+          aria-hidden
+          style={{
+            background: `linear-gradient(180deg, rgba(${palette.primaryRgb}, 0.22) 0%, ${palette.bgHex} 100%)`,
+          }}
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out z-10 ${
+            isScreenOpen ? 'opacity-0' : 'opacity-65 group-hover:opacity-0'
+          }`}
+        />
+      )}
+
+      {/* Quick-action hint when TV is on (fades out on hover / when links are revealed) */}
+      {inFocus && !peeked && hasActions && (
+        <div className="absolute bottom-2.5 right-2.5 z-20 pointer-events-none transition-opacity duration-300 group-hover:opacity-0">
+          <span
+            style={
+              !isVintage
+                ? {
+                    backgroundColor: `rgba(${palette.deepRgb}, 0.88)`,
+                    borderColor: `rgba(${palette.lightRgb}, 0.35)`,
+                    color: `rgb(${palette.lightRgb})`,
+                  }
+                : undefined
+            }
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[8px] uppercase tracking-[0.2em] font-semibold ${
+              isVintage ? 'bg-black/85 border-white/25 text-white' : ''
+            }`}
+          >
+            <span className="md:hidden">Tap for links</span>
+            <span className="hidden md:inline">Hover for links</span>
+          </span>
         </div>
       )}
 
@@ -208,7 +293,14 @@ export function ProjectCard({
     >
       {/* ─── 1950s: CRT cabinet ─── */}
       {isVintage ? (
-        <div className="mb-8">
+        <div
+          ref={screenRef}
+          className={`mb-8 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            inFocus
+              ? 'scale-[1.03] -translate-y-1 opacity-100'
+              : 'scale-[0.98] opacity-85 group-hover:scale-100 group-hover:opacity-100'
+          }`}
+        >
           {/* Antennas */}
           <div className="relative h-7 mb-0.5 flex justify-center pointer-events-none" aria-hidden>
             <div className="absolute bottom-0 left-1/2 -translate-x-[16px] w-px h-7 bg-zinc-500 origin-bottom -rotate-[22deg]" />
@@ -269,7 +361,7 @@ export function ProjectCard({
 
               <div
                 className={`absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-xs text-center pointer-events-none transition-opacity ${
-                  isRevealed ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
+                  isScreenOpen ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
                 }`}
               >
                 <p className="font-mono text-[7px] sm:text-[8px] uppercase tracking-[0.2em] sm:tracking-[0.28em] text-zinc-500">
@@ -297,7 +389,14 @@ export function ProjectCard({
         </div>
       ) : (
         /* ─── Modern: slim LED panel ─── */
-        <div className="mb-8 flex flex-col items-center">
+        <div
+          ref={screenRef}
+          className={`mb-8 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            inFocus
+              ? 'scale-[1.03] -translate-y-1 opacity-100'
+              : 'scale-[0.98] opacity-85 group-hover:scale-100 group-hover:opacity-100'
+          }`}
+        >
           <div
             role="button"
             tabIndex={0}
@@ -318,8 +417,8 @@ export function ProjectCard({
             aria-label={`${title} — hover or tap to preview`}
             style={{
               background: `linear-gradient(to bottom, rgba(${palette.lightRgb}, 0.35), rgba(${palette.deepRgb}, 0.6), ${palette.bgHex})`,
-              boxShadow: isRevealed
-                ? `0 0 0 1px rgba(${palette.lightRgb}, 0.55), 0 16px 48px rgba(${palette.primaryRgb}, 0.22)`
+              boxShadow: isScreenOpen
+                ? `0 0 0 1px rgba(${palette.lightRgb}, 0.65), 0 18px 50px rgba(${palette.primaryRgb}, 0.28)`
                 : `0 0 0 1px rgba(${palette.lightRgb}, 0.25), 0 12px 40px rgba(0,0,0,0.45)`,
             }}
             className="relative w-full aspect-[16/10] rounded-lg p-[3px] cursor-pointer outline-none transition-shadow duration-300"
@@ -331,7 +430,7 @@ export function ProjectCard({
               {/* Power LED */}
               <div
                 className={`absolute bottom-2.5 right-3 z-20 flex items-center gap-2 pointer-events-none transition-opacity ${
-                  isRevealed ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
+                  isScreenOpen ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
                 }`}
               >
                 <span
@@ -346,15 +445,15 @@ export function ProjectCard({
               {/* Modern CTA — high contrast so it actually reads */}
               <div
                 className={`absolute inset-x-0 bottom-0 z-20 pointer-events-none transition-opacity duration-300 ${
-                  isRevealed ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
+                  isScreenOpen ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'
                 }`}
               >
                 <div
                   style={{
                     borderColor: `rgba(${palette.lightRgb}, 0.3)`,
-                    backgroundColor: `rgba(${palette.deepRgb}, 0.85)`,
+                    backgroundColor: `rgba(${palette.deepRgb}, 0.9)`,
                   }}
-                  className="mx-3 mb-3 flex items-center justify-between gap-3 rounded-md border px-3 py-2 backdrop-blur-sm"
+                  className="mx-3 mb-3 flex items-center justify-between gap-3 rounded-md border px-3 py-2"
                 >
                   <span className="text-[9px] uppercase tracking-[0.28em] font-semibold text-white">
                     Hover to reveal

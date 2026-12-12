@@ -108,7 +108,7 @@ export function EraProvider({ children }: { children: React.ReactNode }) {
       {era === 'modern' && (
         <div
           aria-hidden
-          className="fixed inset-0 -z-10 pointer-events-none transition-colors duration-500"
+          className="fixed inset-0 -z-10 pointer-events-none transform-gpu will-change-transform transition-colors duration-500"
           style={{
             background: `
               radial-gradient(ellipse 90% 55% at 50% 0%, rgba(${activePalette.deepRgb}, 0.65) 0%, transparent 60%),

@@ -51,13 +51,14 @@ export function ExperienceSection() {
   );
 
   useEffect(() => {
+    const container = timelineRef.current;
+    if (!container) return;
+
     let rafId = 0;
+    let isNear = false;
 
     const updateTimeline = () => {
       rafId = 0;
-      const container = timelineRef.current;
-      if (!container) return;
-
       const rect = container.getBoundingClientRect();
       const triggerY = window.innerHeight * 0.65;
       const rawProgress = (triggerY - rect.top) / Math.max(rect.height, 1);
@@ -86,16 +87,27 @@ export function ExperienceSection() {
     };
 
     const onScroll = () => {
+      if (!isNear) return;
       if (!rafId) {
         rafId = window.requestAnimationFrame(updateTimeline);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNear = entry.isIntersecting;
+        if (isNear) updateTimeline();
+      },
+      { rootMargin: '250px 0px 250px 0px' }
+    );
+
+    observer.observe(container);
     updateTimeline();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
+      observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
@@ -105,7 +117,7 @@ export function ExperienceSection() {
   return (
     <section className="w-full relative">
       <div
-        className={`absolute right-[-10%] sm:right-[-5%] md:right-0 top-[5%] md:top-[20%] w-[180px] sm:w-[250px] md:w-[350px] lg:w-[450px] transition-all duration-700 pointer-events-none md:pointer-events-auto z-0 -translate-y-8 
+        className={`absolute right-[-10%] sm:right-[-5%] md:right-0 top-[11%] md:top-[20%] w-[180px] sm:w-[250px] md:w-[350px] lg:w-[450px] transition-all duration-700 pointer-events-none md:pointer-events-auto z-0 -translate-y-8 
           ${era === '1950s' 
             ? 'opacity-20 sm:opacity-30 md:opacity-40 grayscale hover:grayscale-0' 
             : 'opacity-80 md:opacity-100 grayscale-0'
@@ -123,14 +135,14 @@ export function ExperienceSection() {
         />
       </div>
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-20 gap-12">
+      <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end mb-20 gap-12">
         <div>
           <h2 className="text-xs uppercase tracking-[0.5em] text-zinc-400 mb-6 font-medium">Experience</h2>
           <h3 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
-            Where I've <br /><span className="text-zinc-300 font-light">Built & Shipped.</span>
+            Where I&apos;ve <br /><span className="text-zinc-300 font-light">Built &amp; Shipped.</span>
           </h3>
         </div>
-        <p className="max-w-xs text-zinc-400 text-[10px] uppercase tracking-[0.2em] leading-loose md:text-right">
+        <p className="max-w-[195px] sm:max-w-xs text-zinc-300 md:text-zinc-400 text-[10px] uppercase tracking-[0.2em] leading-loose md:text-right [text-shadow:0_2px_14px_rgba(0,0,0,0.95)] md:[text-shadow:none]">
           Years of shipping production systems <br />
           across <span className="text-white">startups</span> and <span className="text-white">enterprise</span>.
         </p>

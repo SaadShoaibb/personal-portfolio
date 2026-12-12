@@ -128,10 +128,15 @@ export function ExpertiseSection() {
   const isModern = era === 'modern';
   const palette = MODERN_PALETTES[modernPalette];
   const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
+    const rootEl = rootRef.current;
+    if (!rootEl) return;
+
     let rafId = 0;
+    let isNear = false;
 
     const updateActive = () => {
       rafId = 0;
@@ -151,16 +156,27 @@ export function ExpertiseSection() {
     };
 
     const onScroll = () => {
+      if (!isNear) return;
       if (!rafId) {
         rafId = window.requestAnimationFrame(updateActive);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isNear = entry.isIntersecting;
+        if (isNear) updateActive();
+      },
+      { rootMargin: '250px 0px 250px 0px' }
+    );
+
+    observer.observe(rootEl);
     updateActive();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
+      observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
@@ -172,7 +188,7 @@ export function ExpertiseSection() {
   const formattedTotal = String(expertiseList.length).padStart(2, '0');
 
   return (
-    <div className="w-full">
+    <div ref={rootRef} className="w-full">
       {/* Section Header */}
       <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-end mb-16 md:mb-20 gap-10">
         <div className="max-w-lg">
